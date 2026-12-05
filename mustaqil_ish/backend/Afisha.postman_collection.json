@@ -1,15 +1,188 @@
 {
   "info": {
     "name": "Afisha API (Tadbirlar afishasi)",
+    "description": "Avval Auth → Login so'rovini yuboring: token avtomatik saqlanadi va himoyalangan so'rovlarga qo'shiladi. Demo: admin@afisha.uz / admin123",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
   },
   "variable": [
     {
       "key": "baseUrl",
       "value": "http://localhost:3000/api"
+    },
+    {
+      "key": "token",
+      "value": ""
     }
   ],
   "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Ro'yxatdan o'tish (register)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Yangi foydalanuvchi + token",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Saidislom\",\n  \"email\": \"saidislom@afisha.uz\",\n  \"password\": \"parol123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var data = pm.response.json();",
+                  "if (data.token) {",
+                  "  pm.collectionVariables.set('token', data.token);",
+                  "  console.log('Token saqlandi');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kirish (login)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Token qaytaradi va collection o'zgaruvchisiga saqlaydi",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@afisha.uz\",\n  \"password\": \"admin123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var data = pm.response.json();",
+                  "if (data.token) {",
+                  "  pm.collectionVariables.set('token', data.token);",
+                  "  console.log('Token saqlandi');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kirish — noto'g'ri parol (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@afisha.uz\",\n  \"password\": \"xato\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Men kimman (me)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Token kerak"
+          }
+        }
+      ]
+    },
     {
       "name": "Events",
       "item": [
@@ -27,7 +200,7 @@
                 "events"
               ]
             },
-            "description": "Har bir tadbirda registeredCount, seatsLeft va isFull qaytadi"
+            "description": "Ochiq. Har bir tadbirda registeredCount, seatsLeft va isFull qaytadi"
           }
         },
         {
@@ -45,7 +218,7 @@
                 "1"
               ]
             },
-            "description": "Ishtirokchilar ro'yxati bilan"
+            "description": "Ochiq. Ishtirokchilar ro'yxati bilan"
           }
         },
         {
@@ -67,7 +240,7 @@
                 "events"
               ]
             },
-            "description": "",
+            "description": "Token kerak",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"React Native Meetup\",\n  \"description\": \"Expo bilan mobil ilovalar\",\n  \"date\": \"2026-12-22T18:00:00\",\n  \"location\": \"IT Park, Toshkent\",\n  \"capacity\": 3\n}",
@@ -76,6 +249,40 @@
                   "language": "json"
                 }
               }
+            }
+          }
+        },
+        {
+          "name": "Tadbir qo'shish — tokensiz (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "events"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Tokensiz tadbir\",\n  \"date\": \"2026-12-22T18:00:00\",\n  \"location\": \"Toshkent\",\n  \"capacity\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
             }
           }
         },
@@ -99,7 +306,7 @@
                 "1"
               ]
             },
-            "description": "",
+            "description": "Token kerak",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"location\": \"IT Park, 3-qavat\",\n  \"capacity\": 60\n}",
@@ -126,7 +333,7 @@
                 "7"
               ]
             },
-            "description": ""
+            "description": "Token kerak"
           }
         }
       ]
@@ -193,7 +400,7 @@
           }
         },
         {
-          "name": "Ro'yxatdan o'tish",
+          "name": "Tadbirga yozilish",
           "request": {
             "method": "POST",
             "header": [
@@ -211,7 +418,7 @@
                 "registrations"
               ]
             },
-            "description": "",
+            "description": "Ochiq, token shart emas",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"eventId\": 1,\n  \"fullName\": \"Saidislom Raximjonov\",\n  \"email\": \"saidislom@mail.uz\"\n}",
@@ -224,7 +431,7 @@
           }
         },
         {
-          "name": "Ro'yxatdan o'tish — to'lgan tadbir (400)",
+          "name": "Tadbirga yozilish — to'lgan tadbir (400)",
           "request": {
             "method": "POST",
             "header": [
@@ -274,7 +481,7 @@
                 "1"
               ]
             },
-            "description": "",
+            "description": "Token kerak",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"fullName\": \"Aziz Karimov (yangilandi)\"\n}",
@@ -301,7 +508,7 @@
                 "1"
               ]
             },
-            "description": ""
+            "description": "Token kerak"
           }
         }
       ]

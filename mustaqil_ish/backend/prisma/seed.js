@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs'
 import prisma from '../db.js'
 
 // Demo uchun boshlang'ich ma'lumotlar: npm run seed
@@ -23,7 +24,13 @@ async function main() {
    await prisma.registration.deleteMany()
    await prisma.event.deleteMany()
    // ID'lar har safar 1 dan boshlansin
-   await prisma.$executeRawUnsafe("DELETE FROM sqlite_sequence WHERE name IN ('Event', 'Registration')")
+   await prisma.user.deleteMany()
+   await prisma.$executeRawUnsafe("DELETE FROM sqlite_sequence WHERE name IN ('Event', 'Registration', 'User')")
+
+   // Demo foydalanuvchi: admin@afisha.uz / admin123
+   await prisma.user.create({
+      data: { name: 'Admin', email: 'admin@afisha.uz', password: await bcrypt.hash('admin123', 10) },
+   })
 
    for (const { registered, date, ...data } of events) {
       const event = await prisma.event.create({ data: { ...data, date: new Date(date) } })
@@ -34,7 +41,7 @@ async function main() {
       })
       await prisma.registration.createMany({ data: people })
    }
-   console.log(`${events.length} ta tadbir yaratildi`)
+   console.log(`${events.length} ta tadbir va admin@afisha.uz (parol: admin123) yaratildi`)
 }
 
 main().finally(() => prisma.$disconnect())

@@ -19,6 +19,17 @@ export const registrationSchema = z.object({
 
 export const registrationUpdateSchema = registrationSchema.omit({ eventId: true }).partial()
 
+export const registerSchema = z.object({
+   name: z.string().trim().min(2, 'Ism kiritilmagan'),
+   email: z.email("Email noto'g'ri"),
+   password: z.string().min(6, "Parol kamida 6 ta belgi bo'lsin"),
+})
+
+export const loginSchema = z.object({
+   email: z.email("Email noto'g'ri"),
+   password: z.string().min(1, 'Parol kiritilmagan'),
+})
+
 // req.body ni tekshiradi; xato bo'lsa birinchi xabarni 400 bilan qaytaradi
 export function validate(schema) {
    return (req, res, next) => {

@@ -7,6 +7,15 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// Tizimga kiradigan foydalanuvchi (tadbirlarni boshqaruvchi)
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String   // ochiq parol emas, bcrypt hash saqlanadi
+  createdAt DateTime @default(now())
+}
+
 model Event {
   id            Int            @id @default(autoincrement())
   title         String

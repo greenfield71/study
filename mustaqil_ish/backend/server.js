@@ -5,6 +5,11 @@ import routes from './routes/index.js'
 
 dotenv.config()
 
+if (!process.env.JWT_SECRET) {
+   console.error(".env faylida JWT_SECRET yo'q. .env.example'dan nusxa olib to'ldiring.")
+   process.exit(1)
+}
+
 const app = express()
 
 app.use(cors())
