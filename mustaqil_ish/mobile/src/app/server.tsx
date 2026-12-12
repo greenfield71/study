@@ -36,7 +36,8 @@ export default function ServerScreen() {
       contentInsetAdjustmentBehavior="automatic">
       <View style={styles.box}>
         <Text style={styles.muted}>
-          Noutbukda Mobile Hotspot yoqilgan bo&apos;lsa, manzil http://192.168.137.1:3000/api bo&apos;ladi.
+          Asosiy server: https://afisha-api-jo13.onrender.com/api (birinchi ulanish 1 daqiqagacha cho&apos;zilishi mumkin).
+          Noutbukdagi serverga ulanish uchun: Mobile Hotspot bo&apos;lsa http://192.168.137.1:3000/api, bitta Wi-Fi bo&apos;lsa noutbuk IP&apos;si.
         </Text>
         <Field
           label="Server manzili"
