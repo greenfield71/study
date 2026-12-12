@@ -13,9 +13,9 @@ Mustaqil ish, 9-loyiha. Muallif: Raximjonov Saidislom.
 ## Tuzilma
 
 ```
-backend/   Express + Prisma + SQLite (router → controller → service), Postman collection
-web/       React + Vite, react-router
-mobile/    React Native + Expo (Expo Router)
+backend/   Express + Prisma + SQLite (router → controller → service), JWT, Postman collection
+web/       React + Vite, react-router, login (JWT)
+mobile/    React Native + Expo (Expo Router), login (JWT)
 ```
 
 Har bir papkada o'zining README'si bor.
@@ -52,6 +52,7 @@ npx expo start
 
 | Model | Maydonlar |
 |---|---|
+| User | id, name, email, password (bcrypt hash) |
 | Event | id, title, description, date, location, capacity |
 | Registration | id, fullName, email, eventId → Event |
 
@@ -59,19 +60,24 @@ Bitta email bitta tadbirga faqat bir marta yozila oladi. Tadbir o'chirilsa, unin
 
 ## API
 
-| Metod | Manzil | Vazifasi |
-|---|---|---|
-| GET | /api/events | Barcha tadbirlar (+ registeredCount, seatsLeft, isFull) |
-| GET | /api/events/:id | Bitta tadbir va ishtirokchilari |
-| POST | /api/events | Tadbir qo'shish |
-| PUT | /api/events/:id | Tadbirni tahrirlash |
-| DELETE | /api/events/:id | Tadbirni o'chirish |
-| GET | /api/registrations?eventId= | Ro'yxatdan o'tganlar |
-| GET | /api/registrations/:id | Bitta yozuv |
-| POST | /api/registrations | Ro'yxatdan o'tish |
-| PUT | /api/registrations/:id | Yozuvni tahrirlash |
-| DELETE | /api/registrations/:id | Yozuvni o'chirish |
-| GET | /api/stats | Statistika |
+| Metod | Manzil | Token | Vazifasi |
+|---|---|---|---|
+| POST | /api/auth/register | — | Ro'yxatdan o'tish, token qaytaradi |
+| POST | /api/auth/login | — | Kirish, token qaytaradi |
+| GET | /api/auth/me | kerak | Joriy foydalanuvchi |
+| GET | /api/events | — | Barcha tadbirlar (+ registeredCount, seatsLeft, isFull) |
+| GET | /api/events/:id | — | Bitta tadbir va ishtirokchilari |
+| POST | /api/events | kerak | Tadbir qo'shish |
+| PUT | /api/events/:id | kerak | Tadbirni tahrirlash |
+| DELETE | /api/events/:id | kerak | Tadbirni o'chirish |
+| GET | /api/registrations?eventId= | — | Ro'yxatdan o'tganlar |
+| GET | /api/registrations/:id | — | Bitta yozuv |
+| POST | /api/registrations | — | Tadbirga yozilish |
+| PUT | /api/registrations/:id | kerak | Yozuvni tahrirlash |
+| DELETE | /api/registrations/:id | kerak | Yozuvni o'chirish |
+| GET | /api/stats | — | Statistika |
+
+Demo foydalanuvchi: **admin@afisha.uz / admin123**. Token `Authorization: Bearer <token>` sarlavhasida yuboriladi.
 
 Postman: `backend/Afisha.postman_collection.json`
 

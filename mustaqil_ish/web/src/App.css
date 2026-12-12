@@ -154,6 +154,15 @@ td.strong { color: var(--text); font-weight: 500; }
 .occ-value { text-align: right; font-size: 14px; color: var(--text-2); }
 .occ-value.danger { color: var(--danger); }
 
+/* ---------- Kirish ---------- */
+.user-name { color: var(--muted); font-weight: 500; }
+.login-page { display: flex; justify-content: center; padding-top: 40px; }
+.login-card { width: 100%; max-width: 440px; padding: 40px; display: flex; flex-direction: column; gap: 20px; }
+.login-card .logo { color: var(--primary); font-size: 28px; }
+.login-title { font-size: 24px; margin-bottom: 6px; }
+.center { text-align: center; }
+.link { background: none; border: none; padding: 0; color: var(--primary); font: inherit; font-weight: 500; cursor: pointer; }
+
 /* ---------- Telefon ekrani ---------- */
 @media (max-width: 768px) {
    .header { padding: 14px 16px; }

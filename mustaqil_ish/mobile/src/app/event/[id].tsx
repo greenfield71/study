@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { api } from '@/api';
+import { useAuth } from '@/auth';
 import { AppButton } from '@/components/app-button';
 import { Field } from '@/components/field';
 import { ProgressBar } from '@/components/progress-bar';
@@ -14,6 +15,7 @@ import { formatDate } from '@/utils/format';
 export default function EventDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const eventId = Number(id);
+  const { user } = useAuth();
 
   const [event, setEvent] = useState<any>(null);
   const [error, setError] = useState('');
@@ -71,7 +73,8 @@ export default function EventDetailScreen() {
   if (!event) return <ActivityIndicator style={{ marginTop: Spacing.five }} color={AppColors.primary} />;
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic">
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled"
+      contentInsetAdjustmentBehavior="automatic">
       <View style={styles.section}>
         {event.isFull && <Text style={styles.badge}>{"Joylar to'ldi"}</Text>}
         <Text style={styles.title}>{event.title}</Text>
@@ -121,14 +124,16 @@ export default function EventDetailScreen() {
               <Text style={styles.name}>{r.fullName}</Text>
               <Text style={styles.muted}>{r.email}</Text>
             </View>
-            <Pressable onPress={() => removeRegistration(r.id)}>
-              <Text style={styles.deleteText}>{"O'chirish"}</Text>
-            </Pressable>
+            {user && (
+              <Pressable onPress={() => removeRegistration(r.id)}>
+                <Text style={styles.deleteText}>{"O'chirish"}</Text>
+              </Pressable>
+            )}
           </View>
         ))}
       </View>
 
-      <AppButton title="Tadbirni o'chirish" variant="danger" onPress={removeEvent} />
+      {user && <AppButton title="Tadbirni o'chirish" variant="danger" onPress={removeEvent} />}
     </ScrollView>
   );
 }

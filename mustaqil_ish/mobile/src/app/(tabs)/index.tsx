@@ -1,9 +1,10 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Platform, ScrollView, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { api } from '@/api';
+import { useAuth } from '@/auth';
 import { AppButton } from '@/components/app-button';
 import { EventCard } from '@/components/event-card';
 import { ThemedView } from '@/components/themed-view';
@@ -11,6 +12,7 @@ import { AppColors } from '@/constants/colors';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 
 export default function EventsScreen() {
+  const { user, logout } = useAuth();
   const [events, setEvents] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -34,11 +36,30 @@ export default function EventsScreen() {
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
         <ScrollView style={styles.scroll} contentContainerStyle={styles.list}>
+          <View style={styles.userRow}>
+            {user ? (
+              <>
+                <Text style={styles.muted}>Salom, {user.name}</Text>
+                <Pressable onPress={logout}>
+                  <Text style={styles.link}>Chiqish</Text>
+                </Pressable>
+              </>
+            ) : (
+              <Pressable onPress={() => router.push('/login')}>
+                <Text style={styles.link}>Kirish</Text>
+              </Pressable>
+            )}
+          </View>
           <Text style={styles.title}>Yaqinlashib kelayotgan tadbirlar</Text>
-          <AppButton title="+ Tadbir qo'shish" onPress={() => router.push('/add')} />
+          <AppButton title="+ Tadbir qo'shish" onPress={() => router.push(user ? '/add' : '/login')} />
 
           {loading && <ActivityIndicator color={AppColors.primary} />}
-          {error ? <Text style={styles.error}>{error}</Text> : null}
+          {error ? (
+            <>
+              <Text style={styles.error}>{error}</Text>
+              <AppButton title="Server manzilini o'zgartirish" variant="secondary" onPress={() => router.push('/server')} />
+            </>
+          ) : null}
           {!loading && !error && events.length === 0 && (
             <Text style={styles.muted}>{"Hozircha tadbirlar yo'q"}</Text>
           )}
@@ -78,5 +99,7 @@ const styles = StyleSheet.create({
     color: AppColors.text,
   },
   error: { color: AppColors.danger },
+  userRow: { flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', gap: Spacing.three },
+  link: { fontSize: 15, fontWeight: '600', color: AppColors.primary },
   muted: { color: AppColors.muted },
 });

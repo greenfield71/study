@@ -3,12 +3,14 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { api } from '@/api';
+import { useAuth } from '@/auth';
 import { AppButton } from '@/components/app-button';
 import { Field } from '@/components/field';
 import { AppColors } from '@/constants/colors';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 
 export default function AddEventScreen() {
+  const { user } = useAuth();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [date, setDate] = useState('');
@@ -38,9 +40,20 @@ export default function AddEventScreen() {
     }
   }
 
+  // Kirmagan foydalanuvchi tadbir qo'sha olmaydi
+  if (!user) {
+    return (
+      <View style={[styles.content, { gap: Spacing.three }]}>
+        <Text style={styles.muted}>{"Tadbir qo'shish uchun avval tizimga kiring."}</Text>
+        <AppButton title="Kirish" onPress={() => router.push('/login')} />
+      </View>
+    );
+  }
+
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic">
+      <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled"
+      contentInsetAdjustmentBehavior="automatic">
         <Text style={styles.muted}>{"Sig'im to'lganda ro'yxatdan o'tish avtomatik yopiladi."}</Text>
 
         <View style={styles.box}>

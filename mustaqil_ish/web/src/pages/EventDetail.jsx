@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api'
+import { useAuth } from '../auth'
 import { formatDate } from '../format'
 import Cover from '../components/Cover'
 import Field from '../components/Field'
@@ -9,6 +10,7 @@ import ProgressBar from '../components/ProgressBar'
 function EventDetail() {
    const { id } = useParams()
    const navigate = useNavigate()
+   const { user } = useAuth()
    const [event, setEvent] = useState(null)
    const [error, setError] = useState('')
 
@@ -69,10 +71,12 @@ function EventDetail() {
                <p className="muted">{formatDate(event.date)} · {event.location}</p>
                <h3>Tadbir haqida</h3>
                <p className="description">{event.description || "Tavsif qo'shilmagan"}</p>
-               <div className="actions">
-                  <Link to={`/events/${id}/edit`} className="btn">Tahrirlash</Link>
-                  <button className="btn btn-danger" onClick={removeEvent}>O'chirish</button>
-               </div>
+               {user && (
+                  <div className="actions">
+                     <Link to={`/events/${id}/edit`} className="btn">Tahrirlash</Link>
+                     <button className="btn btn-danger" onClick={removeEvent}>O'chirish</button>
+                  </div>
+               )}
             </div>
 
             <form className="card register-box" onSubmit={register}>
@@ -111,7 +115,9 @@ function EventDetail() {
                         <td>{r.email}</td>
                         <td>{formatDate(r.createdAt)}</td>
                         <td className="right">
-                           <button className="link-danger" onClick={() => removeRegistration(r.id)}>O'chirish</button>
+                           {user && (
+                              <button className="link-danger" onClick={() => removeRegistration(r.id)}>O'chirish</button>
+                           )}
                         </td>
                      </tr>
                   ))}

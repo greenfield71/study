@@ -1,0 +1,41 @@
+// Tadbirlar afishasi — DB diagramma (prisma/schema.prisma asosida)
+// Ko'rish: https://dbdiagram.io/d ga kirib, shu faylni chap tomonga to'liq qo'yib yubor.
+
+Project afisha {
+  database_type: 'SQLite'
+  Note: 'Tadbirlar afishasi - joy tolsa royxatdan otish yopiladi'
+}
+
+Table users {
+  id integer [pk, increment]
+  name varchar [not null]
+  email varchar [not null, unique]
+  password varchar [not null, note: 'bcrypt hash']
+  createdAt datetime [default: `now()`]
+  Note: 'Tizimga kiradigan admin (JWT login)'
+}
+
+Table events {
+  id integer [pk, increment]
+  title varchar [not null]
+  description text
+  date datetime [not null]
+  location varchar [not null]
+  capacity integer [not null, note: 'maksimal joylar soni']
+  createdAt datetime [default: `now()`]
+  updatedAt datetime
+}
+
+Table registrations {
+  id integer [pk, increment]
+  fullName varchar [not null]
+  email varchar [not null]
+  eventId integer [not null]
+  createdAt datetime [default: `now()`]
+
+  indexes {
+    (eventId, email) [unique, note: 'bitta email bitta tadbirga bir marta']
+  }
+}
+
+Ref: registrations.eventId > events.id [delete: cascade]
