@@ -9,6 +9,10 @@ Mustaqil ish, 9-loyiha. Muallif: Raximjonov Saidislom.
 
 - **Figma:** https://www.figma.com/design/ApPXtLKsmZklpDMfINwT2g/Tadbirlar-afishasi
   (Web va Mobile sahifalari, har birida 6 tadan ekran)
+- **Backend (internetda, Render):** https://afisha-api-jo13.onrender.com/api
+  (masalan: https://afisha-api-jo13.onrender.com/api/events)
+- **Mobil ilova:** Android APK (EAS Build) — pastda "Mobile" bo'limiga qarang
+- **DB diagramma:** `backend/prisma/schema.dbml` — https://dbdiagram.io/d ga qo'yib ko'riladi
 
 ## Tuzilma
 
@@ -41,12 +45,32 @@ npm install
 npm run dev
 ```
 
-**3. Mobile** (Expo Go ilovasi orqali, telefon va kompyuter bitta Wi-Fi'da)
+**3. Mobile**
+
+Tayyor ilova: Android APK. U internetdagi backend'ga (Render) ulanadi, kompyuter shart emas.
 ```bash
 cd mobile
 npm install
+npx eas-cli build -p android --profile preview   # APK yig'ish (Expo bulutida), oxirida link va QR chiqadi
+```
+Ishlab chiqish paytida Expo Go bilan ham ochish mumkin (telefon va kompyuter bitta Wi-Fi'da):
+```bash
 npx expo start
 ```
+
+## Deploy (Render)
+
+Backend Render'da bepul tarifda ishlaydi: https://afisha-api-jo13.onrender.com
+
+| Sozlama | Qiymat |
+|---|---|
+| Root Directory | `mustaqil_ish/backend` |
+| Build Command | `npm install && npx prisma generate && npx prisma migrate deploy && npm run seed` |
+| Start Command | `npm start` |
+| Environment | `DATABASE_URL=file:./dev.db`, `JWT_SECRET`, `JWT_EXPIRES_IN=7d` |
+
+Bepul tarif cheklovlari: 15 daqiqa so'rov bo'lmasa server uxlaydi (birinchi so'rov ~1 daqiqa kutadi),
+SQLite bazasi har qayta ishga tushganda seed holatiga qaytadi. GitHub'ga push qilinsa avtomatik qayta deploy bo'ladi.
 
 ## Modellar
 
@@ -56,7 +80,8 @@ npx expo start
 | Event | id, title, description, date, location, capacity |
 | Registration | id, fullName, email, eventId → Event |
 
-Bitta email bitta tadbirga faqat bir marta yozila oladi. Tadbir o'chirilsa, uning ro'yxatlari ham o'chadi.
+Event 1 → N Registration. Bitta email bitta tadbirga faqat bir marta yozila oladi (`@@unique([eventId, email])`).
+Tadbir o'chirilsa, uning ro'yxatlari ham o'chadi (`onDelete: Cascade`). Diagramma: `backend/prisma/schema.dbml`.
 
 ## API
 

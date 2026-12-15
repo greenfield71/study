@@ -27,6 +27,8 @@ validators/schemas.js     zod sxemalari va validate() middleware
 utils/HttpError.js        status kodli xato
 prisma/schema.prisma      User, Event va Registration modellari
 prisma/seed.js            demo ma'lumotlar
+prisma/schema.dbml        DB diagramma (dbdiagram.io uchun)
+prisma/migrations/        migratsiyalar: init, auth
 ```
 
 So'rov yo'li: `routes → auth (kerak bo'lsa) → validate (zod) → controller → service → Prisma → SQLite`.
@@ -79,6 +81,17 @@ Qoida: **ko'rish hamma uchun ochiq, o'zgartirish faqat tizimga kirganlar uchun**
 Tekshiruv va yozish bitta `prisma.$transaction` ichida bajariladi, shuning uchun bir vaqtda kelgan ikki so'rov oxirgi joyni ikkalasi ham egallay olmaydi.
 
 Qo'shimcha: tadbir sig'imini allaqachon yozilganlar sonidan kam qilib bo'lmaydi (`event.service.js` → `update()`).
+
+## Deploy (Render)
+
+Internetdagi manzil: https://afisha-api-jo13.onrender.com/api
+
+- Root Directory: `mustaqil_ish/backend`
+- Build: `npm install && npx prisma generate && npx prisma migrate deploy && npm run seed`
+- Start: `npm start` (`PORT` ni Render o'zi beradi)
+- Environment: `DATABASE_URL=file:./dev.db`, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`
+
+Bepul tarifda server 15 daqiqa so'rovsiz qolsa uxlaydi va SQLite bazasi seed holatiga qaytadi.
 
 ## Postman
 
