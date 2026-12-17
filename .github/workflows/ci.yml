@@ -1,0 +1,58 @@
+name: CI
+
+# mustaqil_ish ichida biror narsa o'zgarib push qilinsa ishga tushadi
+on:
+  push:
+    branches: [main]
+    paths:
+      - "mustaqil_ish/**"
+      - ".github/workflows/ci.yml"
+  pull_request:
+    paths:
+      - "mustaqil_ish/**"
+  workflow_dispatch: # GitHub'da qo'lda "Run workflow" tugmasi
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mustaqil_ish/backend # papkaga kirish (cd)
+    env:
+      DATABASE_URL: file:./dev.db
+      JWT_SECRET: ci-test-secret
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Paketlarni o'rnatish
+        run: npm ci
+
+      - name: Prisma client
+        run: npx prisma generate
+
+      - name: Bazani yaratish (migratsiya + seed)
+        run: |
+          npx prisma migrate deploy
+          npm run seed
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mustaqil_ish/web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Paketlarni o'rnatish
+        run: npm ci
+
+      - name: Build
+        run: npm run build
