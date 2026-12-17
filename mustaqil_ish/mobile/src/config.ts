@@ -1,10 +1,7 @@
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
-// Telefon "localhost" deganda o'zini tushunadi, kompyuterni emas.
-//  - Expo Go'da: Expo serveri ishlayotgan kompyuterning IP'sini olamiz ("192.168.1.5:8081" -> "192.168.1.5")
-//  - O'rnatilgan ilovada (APK): internetdagi server (Render)
-//  - Brauzerda: localhost
+
 const hostUri = Constants.expoConfig?.hostUri;
 
 // Render'dagi backend (bepul tarif: 15 daqiqa so'rov bo'lmasa uxlaydi, birinchi so'rov ~1 daqiqa kutadi)
