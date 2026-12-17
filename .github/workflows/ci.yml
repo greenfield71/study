@@ -29,7 +29,7 @@ jobs:
           node-version: 22
 
       - name: Paketlarni o'rnatish
-        run: npm ci
+        run: npm install
 
       - name: Prisma client
         run: npx prisma generate
@@ -52,7 +52,7 @@ jobs:
           node-version: 22
 
       - name: Paketlarni o'rnatish
-        run: npm ci
+        run: npm install
 
       - name: Build
         run: npm run build
